@@ -45,6 +45,7 @@ export interface BTS {
   lienSully?: string;           // URL landing page Sully (si disponibleSully)
   statut: StatutDonnees;
   sessionReference?: string;    // ex. "Session 2026 — arrêté du 8 juillet 2024"
+  dernierSession?: string;      // ex. "2026" → badge "Dernière session 2026" (BTS en fin de vie)
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -194,20 +195,23 @@ const btsSAM: BTS = {
 };
 
 // ─── BTS Banque ───────────────────────────────────────────────────────────────
+// Nouveau référentiel : arrêté du 22 nov. 2023 modifié par arrêté du 24 juin 2025
+// 1re session : 2026 — total 22 coeff, tout en ponctuel (pas de CCF)
 const btsBanque: BTS = {
   id: "banque", code: "Banque", secteur: "Commerce & Gestion",
-  libelle: "Banque (option A – Marché des Particuliers)",
-  libelleComplet: "BTS Banque – option A Marché des Particuliers",
+  libelle: "Banque",
+  libelleComplet: "BTS Banque",
   couleur: "#06b6d4", disponibleSully: false,
-  lienOfficiel: "https://www.legifrance.gouv.fr/loda/id/JORFTEXT000031906472",
-  statut: "à-vérifier",
+  lienOfficiel: "https://www.legifrance.gouv.fr/loda/id/JORFTEXT000048530443",
+  statut: "partiel", sessionReference: "Session 2026 — nouveau référentiel (arrêté 24 juin 2025)",
   epreuves: [
-    e("banque-e1","E1","Culture générale et expression",                           3,"ecrit"),
-    e("banque-e2","E2","Langue vivante étrangère",                                 2,"ecrit"),
-    e("banque-e3","E3","Environnement économique, juridique et organisationnel",    4,"ecrit"),
-    e("banque-e4","E4","Techniques bancaires",                                     5,"ecrit"),
-    e("banque-e5","E5","Communication et relation client",                         4,"oral"),
-    e("banque-e6","E6","Développement de clientèle",                              4,"ccf"),
+    e("banque-e1","E1","Culture générale et expression",              3,"ecrit","Écrit — 3h"),
+    e("banque-e2","E2","Langue vivante étrangère – expression écrite",1,"ecrit","Écrit — 2h"),
+    e("banque-e3","E3","Langue vivante étrangère – expression orale", 1,"oral", "Oral — 20 min"),
+    e("banque-e4","E4","Accompagnement du parcours client",           3,"oral", "Oral — 30 min"),
+    e("banque-e5","E5","Développement commercial",                    4,"oral", "Oral — 45 min"),
+    e("banque-e6","E6","Conseil et expertise bancaire",               6,"ecrit","Écrit — 4h"),
+    e("banque-e7","E7","Veille juridique, économique et sectorielle", 4,"ecrit","Écrit — 4h"),
   ],
 };
 
@@ -233,7 +237,8 @@ const btsAssurance: BTS = {
 };
 
 // ─── BTS PI ───────────────────────────────────────────────────────────────────
-// Source : arrêté du 22 nov. 2023 — structure partielle (coeff U4 et U5 = 6 chacun)
+// Arrêté du 22 nov. 2023 modifié par arrêté du 16 juil. 2025
+// 1re session complète : 2026 — total 30 coeff (8 épreuves, tout en ponctuel)
 const btsPI: BTS = {
   id: "pi", code: "PI", secteur: "Commerce & Gestion",
   libelle: "Professions Immobilières",
@@ -241,14 +246,16 @@ const btsPI: BTS = {
   couleur: "#ec4899", disponibleSully: true,
   lienOfficiel: "https://www.legifrance.gouv.fr/loda/id/JORFTEXT000048530487",
   lienSully: "https://www.ltpsully.com/formations/bts-profession-immobilieres/",
-  statut: "partiel", sessionReference: "Session 2026",
+  statut: "partiel", sessionReference: "Session 2026 — nouveau référentiel (arrêté 16 juil. 2025)",
   epreuves: [
-    e("pi-e1",  "E1",  "Culture générale et expression",                               4,"ecrit","Écrit — 3h"),
-    e("pi-e21", "E2.1","Langue vivante anglaise – Compréhension et expression écrites", 2,"ecrit","Écrit — 2h"),
-    e("pi-e22", "E2.2","Langue vivante anglaise – Production orale",                   2,"oral", "Oral — 20 min"),
-    e("pi-e3",  "E3",  "Environnement juridique et économique des activités immobilières",4,"ecrit","Écrit — 3h"),
-    e("pi-e4",  "E4",  "Conduite du projet immobilier du client",                      6,"ecrit","Écrit — 3h"),
-    e("pi-e5",  "E5",  "Administration des copropriétés et de l'habitat social",       6,"ccf", "CCF"),
+    e("pi-e1","E1","Culture générale et expression",                                          4,"ecrit","Écrit — 3h"),
+    e("pi-e2","E2","Langue vivante anglaise – expression écrite",                             2,"ecrit","Écrit — 2h"),
+    e("pi-e3","E3","Langue vivante anglaise – expression orale",                              2,"oral", "Oral — 20 min"),
+    e("pi-e4","E4","Environnement juridique et économique des activités immobilières",         4,"ecrit","Écrit — 3h"),
+    e("pi-e5","E5","Conduite du projet immobilier du client en vente et/ou location",          6,"ecrit","Écrit — 3h"),
+    e("pi-e6","E6","Administration des copropriétés et de l'habitat social",                  6,"ecrit","Écrit — 3h"),
+    e("pi-e7","E7","Conseil en gestion du bâti dans le contexte de changement climatique",    3,"ecrit","Écrit — 2h"),
+    e("pi-e8","E8","Construction d'une professionnalité dans l'immobilier",                   3,"oral", "Oral — 30 min"),
   ],
 };
 
@@ -693,7 +700,7 @@ const btsDietetique: BTS = {
   libelleComplet: "BTS Diététique",
   couleur: "#4ade80", disponibleSully: false,
   lienOfficiel: lf("dietetique"),
-  statut: "à-vérifier",
+  statut: "à-vérifier", dernierSession: "2026",
   epreuves: [
     e("diet-e1","E1","Culture générale et expression",            3,"ecrit"),
     e("diet-e2","E2","Langue vivante étrangère",                  2,"ecrit"),
@@ -854,7 +861,7 @@ const btsBioQualite: BTS = {
   libelleComplet: "BTS Bioqualité",
   couleur: "#059669", disponibleSully: false,
   lienOfficiel: lf("bioqualite"),
-  statut: "à-vérifier",
+  statut: "à-vérifier", dernierSession: "2026",
   epreuves: [
     e("bq-e1","E1","Culture générale et expression",                   3,"ecrit"),
     e("bq-e2","E2","Sciences biologiques et biotechnologiques",         5,"ecrit"),
@@ -1165,7 +1172,7 @@ const btsPodoOrthesiste: BTS = {
   libelleComplet: "BTS Podo-Orthésiste",
   couleur: "#9d174d", disponibleSully: false,
   lienOfficiel: lf("podo orthesiste"),
-  statut: "à-vérifier",
+  statut: "à-vérifier", dernierSession: "2027",
   epreuves: [
     e("po2-e1","E1","Culture générale et expression",              3,"ecrit"),
     e("po2-e2","E2","Sciences biologiques et médicales",           4,"ecrit"),

@@ -102,6 +102,15 @@ export default function BTSCombobox({ value, onChange }: Props) {
                 <span style={{ fontSize: "11px", color: "#94a3b8" }}>
                   {value.epreuves.length} épreuves · coeff {getTotalCoefficients(value)}
                 </span>
+                {value.dernierSession && (
+                  <span style={{
+                    fontSize: "11px", fontWeight: 700, color: "#dc2626",
+                    background: "#fef2f2", padding: "2px 8px", borderRadius: "20px",
+                    border: "1px solid #fecaca",
+                  }}>
+                    Dernière session {value.dernierSession}
+                  </span>
+                )}
               </div>
             </div>
           </div>
@@ -234,6 +243,15 @@ export default function BTSCombobox({ value, onChange }: Props) {
                             background: "#eff6ff",
                           }}>
                             Sully
+                          </span>
+                        )}
+                        {bts.dernierSession && (
+                          <span style={{
+                            fontSize: "10px", fontWeight: 600, color: "#dc2626", flexShrink: 0,
+                            border: "1px solid #fecaca", padding: "1px 6px", borderRadius: "4px",
+                            background: "#fef2f2",
+                          }}>
+                            Fin {bts.dernierSession}
                           </span>
                         )}
                         {isActive && (
