@@ -8,6 +8,7 @@ import NoteInput, { Modalite } from "@/components/NoteInput";
 import BTSCombobox from "@/components/BTSCombobox";
 import IntroSection from "@/components/IntroSection";
 import GuideSection from "@/components/GuideSection";
+import SimulateurNav from "@/components/SimulateurNav";
 
 function initNotes(bts: BTS): NoteEpreuve[] {
   return bts.epreuves.map((e) => ({ epreuveId: e.id, note: 10 }));
@@ -92,15 +93,18 @@ export default function SimulateurBTS() {
                 · Sully Marseille
               </span>
             </div>
-            <a
-              href="https://www.ltpsully.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ fontSize: "12px", color: "rgba(255,255,255,.4)" }}
-              className="hover:text-white/70 transition-colors"
-            >
-              ltpsully.com ↗
-            </a>
+            <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
+              <a
+                href="https://www.ltpsully.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ fontSize: "12px", color: "rgba(255,255,255,.4)" }}
+                className="hidden sm:inline hover:text-white/70 transition-colors"
+              >
+                ltpsully.com ↗
+              </a>
+              <SimulateurNav actif="bts" />
+            </div>
           </div>
 
           {/* Hero */}
