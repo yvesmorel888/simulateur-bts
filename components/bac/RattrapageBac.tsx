@@ -1,6 +1,6 @@
 "use client";
 
-import { ResultatRattrapage, ChoixRattrapage, MAX_EPREUVES_RATTRAPAGE, fr, frMoyenne, frCible, frPoints } from "@/lib/calculBac";
+import { ResultatRattrapage, ChoixRattrapage, peutChoisir, fr, frMoyenne, frCible, frPoints } from "@/lib/calculBac";
 import { lireNote, teinteNote } from "@/components/bac/LigneNote";
 
 interface Props {
@@ -11,12 +11,13 @@ interface Props {
 
 export default function RattrapageBac({ rattrapage, choix, onChange }: Props) {
   const ra = rattrapage;
-  const nbChoisies = ra.pistes.filter((p) => p.ligne.id in choix).length;
+  const GROUPES = { sciences: "Sciences, économie, PSE", lettres: "Français, histoire-géo" } as const;
 
   function basculer(id: string) {
     const suivant = { ...choix };
+    const piste = ra.pistes.find((p) => p.ligne.id === id);
     if (id in suivant) delete suivant[id];
-    else if (nbChoisies < MAX_EPREUVES_RATTRAPAGE) suivant[id] = null;
+    else if (piste && peutChoisir(piste, ra.pistes, choix)) suivant[id] = null;
     onChange(suivant);
   }
 
@@ -31,8 +32,11 @@ export default function RattrapageBac({ rattrapage, choix, onChange }: Props) {
     <div>
       <p style={{ fontSize: "13px", color: "#475569", lineHeight: 1.6, margin: "0 0 14px" }}>
         Il te manque <strong style={{ color: "#c2410c" }}>{frPoints(ra.pointsManquants)}&nbsp;points</strong>.
-        Tu peux repasser à l&apos;oral <strong>deux matières au maximum</strong>{" "}parmi tes épreuves écrites&nbsp;:
-        seule la meilleure des deux notes (écrit ou oral) est conservée, avec le même coefficient.
+        {ra.parGroupe
+          ? <>{" "}L&apos;épreuve de contrôle comporte <strong>deux interrogations orales</strong>&nbsp;: une en mathématiques,
+              physique-chimie, économie ou PSE, l&apos;autre en français ou en histoire-géographie-EMC. Pour chacune,</>
+          : <>{" "}Tu peux repasser à l&apos;oral <strong>deux matières au maximum</strong>{" "}parmi tes épreuves écrites&nbsp;:</>}
+        {" "}seule la meilleure des deux notes est conservée, avec le même coefficient.
       </p>
 
       {!ra.possible && (
@@ -46,7 +50,7 @@ export default function RattrapageBac({ rattrapage, choix, onChange }: Props) {
           const id = p.ligne.id;
           const choisie = id in choix;
           const oral = choix[id];
-          const bloquee = !choisie && nbChoisies >= MAX_EPREUVES_RATTRAPAGE;
+          const bloquee = !choisie && !peutChoisir(p, ra.pistes, choix);
           const teinte = teinteNote(typeof oral === "number" ? oral : null);
           return (
             <div key={id} style={{
@@ -64,7 +68,12 @@ export default function RattrapageBac({ rattrapage, choix, onChange }: Props) {
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
                     <span style={{ fontSize: "13px", fontWeight: 700, color: "#1e293b" }}>{p.ligne.libelle}</span>
-                    <span style={{ fontSize: "11px", fontWeight: 700, color: "#64748b" }}>×{p.ligne.coefficient}</span>
+                    <span style={{ fontSize: "11px", fontWeight: 700, color: "#64748b" }}>×{String(p.ligne.coefficient).replace(".", ",")}</span>
+                    {p.ligne.groupeControle && (
+                      <span style={{ fontSize: "10px", fontWeight: 600, padding: "1px 7px", borderRadius: "20px", background: "#f1f5f9", color: "#64748b" }}>
+                        {GROUPES[p.ligne.groupeControle]}
+                      </span>
+                    )}
                     {i === 0 && ra.possible && (
                       <span style={{ fontSize: "10px", fontWeight: 700, padding: "1px 7px", borderRadius: "20px", background: "#dcfce7", color: "#15803d" }}>
                         Le plus rentable
@@ -72,7 +81,7 @@ export default function RattrapageBac({ rattrapage, choix, onChange }: Props) {
                     )}
                   </div>
                   <div style={{ fontSize: "12px", color: "#64748b", marginTop: "2px", lineHeight: 1.5 }}>
-                    Note à l&apos;écrit&nbsp;: <strong>{fr(p.noteActuelle, 1)}</strong>
+                    Note actuelle&nbsp;: <strong>{fr(p.noteActuelle, 1)}</strong>
                     {" · "}
                     {p.noteRequiseSeule !== null
                       ? <>seule, il faudrait <strong style={{ color: "#c2410c" }}>{frCible(p.noteRequiseSeule)}</strong>{" "}à l&apos;oral</>
@@ -100,7 +109,7 @@ export default function RattrapageBac({ rattrapage, choix, onChange }: Props) {
                     <span style={{ fontSize: "12px", color: oral > p.noteActuelle ? "#15803d" : "#94a3b8", fontWeight: 600 }}>
                       {oral > p.noteActuelle
                         ? `+${frPoints((oral - p.noteActuelle) * p.ligne.coefficient)} pts`
-                        : "note d'écrit conservée"}
+                        : "note actuelle conservée"}
                     </span>
                   )}
                 </div>
@@ -123,7 +132,7 @@ export default function RattrapageBac({ rattrapage, choix, onChange }: Props) {
             </div>
             <div style={{ fontSize: "12px", color: ra.admis ? "#166534" : "#9a3412", marginTop: "2px" }}>
               {ra.admis
-                ? "Bac obtenu, sans mention (pas de mention au second groupe)."
+                ? "Bac obtenu, sans mention (pas de mention après le rattrapage)."
                 : `Il manque encore ${frPoints(ra.pointsEncoreManquants)} points.`}
             </div>
           </div>

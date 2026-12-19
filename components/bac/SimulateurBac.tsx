@@ -3,10 +3,10 @@
 import { useMemo, useState, useSyncExternalStore, type CSSProperties } from "react";
 import Link from "next/link";
 import {
-  ProfilBac as Profil, BLOCS, PROFIL_DEFAUT, SERIES_TECHNO,
+  ProfilBac as Profil, LigneBac, BLOCS, PROFIL_DEFAUT, SERIES_TECHNO, SPECIALITES_PRO,
   construireLignes, getSerie, libelleProfil,
 } from "@/data/bac";
-import { NotesBac, ChoixRattrapage, calculerBac, simulerRattrapage, estSaisie, frMoyenne } from "@/lib/calculBac";
+import { NotesBac, ChoixRattrapage, calculerBac, simulerRattrapage, estSaisie, frMoyenne, frPoints } from "@/lib/calculBac";
 import SimulateurNav from "@/components/SimulateurNav";
 import ProfilBac from "@/components/bac/ProfilBac";
 import LigneNote from "@/components/bac/LigneNote";
@@ -29,8 +29,13 @@ function normaliser(brut: unknown): Sauvegarde | null {
   const s = brut as Partial<Sauvegarde>;
   if (!s.profil || typeof s.profil !== "object") return null;
   const profil: Profil = { ...PROFIL_DEFAUT, ...s.profil, options: Array.isArray(s.profil.options) ? s.profil.options : [] };
-  if (profil.voie !== "generale" && profil.voie !== "technologique") profil.voie = "generale";
+  if (!["generale", "technologique", "professionnelle"].includes(profil.voie)) profil.voie = "generale";
   if (!SERIES_TECHNO.some((x) => x.id === profil.serieId)) profil.serieId = PROFIL_DEFAUT.serieId;
+  if (!SPECIALITES_PRO.some((x) => x.id === profil.specialiteProId)) profil.specialiteProId = PROFIL_DEFAUT.specialiteProId;
+  profil.coefsPerso = Object.fromEntries(
+    Object.entries(profil.coefsPerso && typeof profil.coefsPerso === "object" ? profil.coefsPerso : {})
+      .filter(([, v]) => typeof v === "number" && v >= 0 && v <= 20),
+  );
   const nettoyer = (o: unknown): Record<string, number | null> =>
     Object.fromEntries(
       Object.entries(o && typeof o === "object" ? o : {})
@@ -100,11 +105,23 @@ function abonner(prevenir: () => void) {
 }
 
 // Notes d'exemple : élève en cours de terminale (première complète, premier trimestre saisi)
+// ou, en bac pro, contrôles en cours de formation passés et épreuves écrites à venir.
 const NOTES_EXEMPLE: NotesBac = {
   "cc1-spe": 12.5, "cc1-hg": 11, "cc1-lva": 13.5, "cc1-lvb": 12, "cc1-sci": 10.5, "cc1-emc": 15,
   "ant-fr-ecrit": 9, "ant-fr-oral": 13, "ant-maths": 11,
   "ccT-hg": 11.5, "ccT-lva": 14, "ccT-lvb": 12.5, "ccT-sci": 11, "ccT-emc": 15,
+  "pro-E31": 13, "pro-E32": 12, "pro-E33": 11.5,
+  "pro-maths": 9.5, "pro-pc": 10.5, "pro-lva": 11, "pro-lvb": 12, "pro-arts": 14, "pro-eps": 15,
+  "pro-projet": 14,
 };
+
+function exemplePour(lignes: LigneBac[]): NotesBac {
+  return Object.fromEntries(
+    lignes.filter((l) => l.id in NOTES_EXEMPLE).map((l) => [l.id, NOTES_EXEMPLE[l.id]]),
+  );
+}
+
+const nombre = (n: number) => String(Math.round(n * 100) / 100).replace(".", ",");
 
 // ─── Composant racine ─────────────────────────────────────────────────────────
 
@@ -147,7 +164,8 @@ export default function SimulateurBac() {
   );
 
   const techno = profil.voie === "technologique";
-  const couleur = techno ? getSerie(profil.serieId).couleur : "#1e3799";
+  const pro = profil.voie === "professionnelle";
+  const couleur = techno ? getSerie(profil.serieId).couleur : pro ? "#0f766e" : "#1e3799";
   const progression = resultat.nbLignes > 0 ? Math.round((resultat.nbSaisies / resultat.nbLignes) * 100) : 0;
 
   function majNote(id: string, note: number | null) {
@@ -202,7 +220,7 @@ export default function SimulateurBac() {
 
           <div style={{ paddingBottom: "32px", paddingTop: "8px" }}>
             <div style={{ fontSize: "10px", fontWeight: 700, color: "#93c5fd", textTransform: "uppercase", letterSpacing: ".12em", marginBottom: "6px" }}>
-              Lycée Sully · Bac général et technologique
+              Lycée Sully · Bac général, technologique et professionnel
             </div>
             <h1 style={{
               margin: 0, fontSize: "clamp(22px, 4vw, 30px)", fontWeight: 800, color: "#fff",
@@ -260,7 +278,7 @@ export default function SimulateurBac() {
                 <Etape n={2} texte="Mes notes" />
                 <div style={{ display: "flex", gap: "14px" }}>
                   {resultat.nbSaisies === 0 && (
-                    <button onClick={() => setNotes(NOTES_EXEMPLE)} style={{ ...boutonDiscret, color: "#1e3799" }}>
+                    <button onClick={() => setNotes(exemplePour(lignes))} style={{ ...boutonDiscret, color: "#1e3799" }}>
                       Voir un exemple
                     </button>
                   )}
@@ -302,6 +320,8 @@ export default function SimulateurBac() {
                   const lignesBloc = lignes.filter((l) => l.bloc === bloc.id);
                   if (lignesBloc.length === 0) return null;
                   const total = resultat.blocs[bloc.id];
+                  const ecart = bloc.id === "proBonus";
+                  const ecartSaisi = ecart && lignesBloc.some((l) => estSaisie(notes[l.id]));
                   return (
                     <section key={bloc.id} aria-label={bloc.titre}>
                       <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: "10px", marginBottom: "8px" }}>
@@ -313,11 +333,17 @@ export default function SimulateurBac() {
                         </div>
                         <div style={{ textAlign: "right", flexShrink: 0 }}>
                           <div style={{ fontSize: "10px", color: "#94a3b8", textTransform: "uppercase", letterSpacing: ".06em" }}>
-                            Coef. {total.coef}
+                            {ecart ? "Écart à 10" : `Coef. ${nombre(total.coef)}`}
                           </div>
-                          <div style={{ fontSize: "13px", fontWeight: 800, color: total.moyenne !== null ? "#1e293b" : "#cbd5e1" }}>
-                            {total.moyenne !== null ? `${frMoyenne(total.moyenne)} /20` : "— /20"}
-                          </div>
+                          {ecart ? (
+                            <div style={{ fontSize: "13px", fontWeight: 800, color: !ecartSaisi ? "#cbd5e1" : total.points < 0 ? "#c2410c" : "#15803d" }}>
+                              {!ecartSaisi ? "— pts" : `${total.points < 0 ? "−" : "+"}${frPoints(Math.abs(total.points))} pts`}
+                            </div>
+                          ) : (
+                            <div style={{ fontSize: "13px", fontWeight: 800, color: total.moyenne !== null ? "#1e293b" : "#cbd5e1" }}>
+                              {total.moyenne !== null ? `${frMoyenne(total.moyenne)} /20` : "— /20"}
+                            </div>
+                          )}
                         </div>
                       </div>
                       <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
@@ -340,7 +366,9 @@ export default function SimulateurBac() {
               </div>
 
               <p style={{ fontSize: "11px", color: "#94a3b8", marginTop: "16px", lineHeight: 1.5 }}>
-                ⓘ Coefficients de la session 2027 (arrêtés du 16 juillet 2018 modifiés). Outil non officiel.
+                ⓘ {pro
+                  ? "Coefficients du règlement d'examen de la spécialité et de l'arrêté du 17 juin 2020 (unités générales)."
+                  : "Coefficients de la session 2027 (arrêtés du 16 juillet 2018 modifiés)."} Outil non officiel.
                 Tes notes sont enregistrées uniquement sur cet appareil.
               </p>
             </div>
@@ -373,7 +401,7 @@ export default function SimulateurBac() {
               >
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", marginBottom: "8px" }}>
                   <span style={{ fontSize: "10px", fontWeight: 700, color: "#93c5fd", textTransform: "uppercase", letterSpacing: ".1em" }}>
-                    {techno && getSerie(profil.serieId).auLyceeSully ? "Le bac STMG se prépare à Sully" : "Et après le bac ?"}
+                    {techno && getSerie(profil.serieId).auLyceeSully ? "Le bac STMG se prépare à Sully" : pro ? "Et après le bac pro ?" : "Et après le bac ?"}
                   </span>
                   <span style={{ fontSize: "11px", fontWeight: 600, color: "#fff", background: "rgba(255,255,255,.15)", padding: "3px 8px", borderRadius: "20px", whiteSpace: "nowrap" }}>
                     Découvrir →

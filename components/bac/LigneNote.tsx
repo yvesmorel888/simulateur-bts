@@ -14,6 +14,7 @@ const NATURES: Record<NatureLigne, { label: string; bg: string; color: string }>
   ccf:   { label: "CCF",              bg: "#fefce8", color: "#854d0e" },
   ecrit: { label: "Écrit",            bg: "#eff6ff", color: "#1e40af" },
   oral:  { label: "Oral",             bg: "#f0fdf4", color: "#166534" },
+  pratique: { label: "Pratique",      bg: "#fdf4ff", color: "#86198f" },
 };
 
 /** Couleurs d'une note sur 20 — partagées avec le panneau de rattrapage. */
@@ -51,12 +52,12 @@ export default function LigneNote({ ligne, note, onChange, couleur }: Props) {
     }}>
       {/* Coefficient */}
       <div style={{
-        flexShrink: 0, width: "34px", height: "34px", borderRadius: "8px",
+        flexShrink: 0, width: "38px", height: "34px", borderRadius: "8px",
         background: `${couleur}18`, color: couleur,
         display: "flex", alignItems: "center", justifyContent: "center",
         fontSize: "12px", fontWeight: 800,
       }}>
-        ×{ligne.coefficient}
+        {ligne.calcul ? "±" : "×"}{String(ligne.coefficient).replace(".", ",")}
       </div>
 
       {/* Libellé */}

@@ -1,5 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
-import { COEF } from "@/data/bac";
+import { COEF, COEF_PRO, SPECIALITES_PRO } from "@/data/bac";
+
+const NB_PRO = SPECIALITES_PRO.filter((s) => !s.generique).length;
 
 const p: CSSProperties = { fontSize: "14px", color: "#475569", lineHeight: 1.7, margin: "0 0 10px" };
 const fort: CSSProperties = { color: "#1e293b", fontWeight: 700 };
@@ -33,13 +35,14 @@ export function IntroBac() {
         fontSize: "clamp(18px, 3vw, 22px)", fontWeight: 800, color: "#0f172a",
         letterSpacing: "-0.03em", lineHeight: 1.25, margin: "0 0 14px",
       }}>
-        Le simulateur de notes du bac général et technologique de{" "}
+        Le simulateur de notes du bac général, technologique et professionnel de{" "}
         <span style={{ color: "#1e3799" }}>Sully Marseille</span>
       </h2>
 
       <p style={{ ...p, marginBottom: "14px" }}>
         Contrôle continu, épreuves anticipées de français et de mathématiques, philosophie, spécialités,
-        Grand oral&nbsp;: saisis ce que tu as déjà, estime le reste, et vois tout de suite où tu en es.
+        Grand oral — ou, en bac pro, épreuves professionnelles, unités générales et projet&nbsp;: saisis ce que tu as
+        déjà, estime le reste, et vois tout de suite où tu en es.
         Le simulateur applique les <strong style={fort}>coefficients de la session 2027</strong>{" "}et va
         plus loin qu&apos;un simple calcul de moyenne&nbsp;:
       </p>
@@ -47,7 +50,7 @@ export function IntroBac() {
       <ul style={{ margin: "0", padding: 0, listStyle: "none", display: "grid", gap: "8px" }} className="grid-cols-1 sm:grid-cols-2">
         {[
           ["🎯", "La note à viser", "sur les épreuves qui restent, pour le bac et pour chaque mention."],
-          ["📊", "Tes points acquis", "sur les 1 000 nécessaires, mis à jour à chaque note."],
+          ["📊", "Tes points acquis", "et ceux qu'il te reste à gagner, mis à jour à chaque note."],
           ["🛟", "Le rattrapage simulé", "quelles matières repasser à l'oral, et avec quelle note."],
           ["💾", "Rien à créer", "pas de compte : tes notes restent enregistrées sur ton appareil."],
         ].map(([icone, titre, texte]) => (
@@ -88,13 +91,28 @@ const LIGNES_CC: [string, string][] = [
   ["Enseignement moral et civique", "1 + 1"],
 ];
 
+const virgule = (n: number) => String(n).replace(".", ",");
+
+const LIGNES_PRO: [string, string][] = [
+  ["Français", virgule(COEF_PRO.francais)],
+  ["Histoire-géographie et enseignement moral et civique", virgule(COEF_PRO.histoireGeo)],
+  ["Mathématiques", "1 à 1,5"],
+  ["Physique-chimie (spécialités industrielles, soins, esthétique, coiffure…)", "1,5"],
+  ["Langue vivante A (coefficient 3 en cuisine et en CSR)", `${COEF_PRO.langue}`],
+  ["Langue vivante B (spécialités tertiaires)", `${COEF_PRO.langue}`],
+  ["Économie-droit ou économie-gestion (remplacée par une gestion appliquée en hôtellerie-restauration et en boulangerie)", virgule(COEF_PRO.economie)],
+  ["Prévention-santé-environnement", virgule(COEF_PRO.pse)],
+  ["Arts appliqués et cultures artistiques", virgule(COEF_PRO.arts)],
+  ["Éducation physique et sportive", virgule(COEF_PRO.eps)],
+];
+
 const SECTIONS: { titre: string; contenu: ReactNode }[] = [
   {
-    titre: "1. 40 % de contrôle continu, 60 % d'épreuves",
+    titre: "1. Bac général et technologique : 40 % de contrôle continu, 60 % d'épreuves",
     contenu: (
       <div>
         <p style={p}>
-          Le bac se joue sur <strong style={fort}>100 coefficients</strong>&nbsp;: 40 viennent de tes bulletins de première
+          Le bac général ou technologique se joue sur <strong style={fort}>100 coefficients</strong>&nbsp;: 40 viennent de tes bulletins de première
           et de terminale, 60 des épreuves nationales. Chaque note est multipliée par son coefficient&nbsp;;
           il faut <strong style={fort}>1 000 points sur 2 000</strong>{" "}pour être admis.
         </p>
@@ -176,7 +194,7 @@ const SECTIONS: { titre: string; contenu: ReactNode }[] = [
     ),
   },
   {
-    titre: "5. Le rattrapage (second groupe d'épreuves)",
+    titre: "5. Le rattrapage en voie générale et technologique",
     contenu: (
       <div>
         <p style={p}>
@@ -188,6 +206,49 @@ const SECTIONS: { titre: string; contenu: ReactNode }[] = [
           Pour chaque matière repassée, <strong style={fort}>seule la meilleure des deux notes</strong>{" "}est gardée, avec
           le même coefficient&nbsp;: tu ne peux pas perdre de points. En dessous de 8, le candidat est ajourné.
           Le simulateur t&apos;indique les matières les plus rentables à repasser.
+        </p>
+      </div>
+    ),
+  },
+  {
+    titre: "6. Le bac professionnel : une grille par spécialité",
+    contenu: (
+      <div>
+        <p style={p}>
+          En bac pro, il n&apos;y a pas de contrôle continu sur bulletins&nbsp;: tout repose sur des épreuves, passées en
+          contrôle en cours de formation (CCF) ou en fin d&apos;année. Les <strong style={fort}>épreuves professionnelles</strong>{" "}
+          (E2 et E3) dépendent de ta spécialité&nbsp;; les unités générales sont les mêmes pour tous. Le total des
+          coefficients varie d&apos;une spécialité à l&apos;autre — souvent entre 25 et 31 — et il faut 10 de moyenne pour être admis.
+        </p>
+        <div style={{ overflowX: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", marginBottom: "14px" }}>
+            <thead>
+              <tr><th style={th}>Unités générales du bac pro</th><th style={{ ...th, textAlign: "center" }}>Coef.</th></tr>
+            </thead>
+            <tbody>
+              {LIGNES_PRO.map(([lib, c]) => (
+                <tr key={lib}><td style={td}>{lib}</td><td style={tdNum}>{c}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p style={p}>
+          <strong style={fort}>Le projet</strong>{" "}(qui a remplacé le chef-d&apos;œuvre) ne s&apos;ajoute pas aux coefficients&nbsp;:
+          seul l&apos;écart entre ta note et 10 compte, multiplié par 2. Avec 15, tu gagnes 10 points&nbsp;; avec 8, tu en perds 4.
+          Les <strong style={fort}>épreuves facultatives</strong>{" "}(deux au maximum) ne peuvent que rapporter&nbsp;: seuls les
+          points au-dessus de 10 sont ajoutés.
+        </p>
+        <p style={p}>
+          <strong style={fort}>Le rattrapage</strong>{" "}s&apos;appelle l&apos;épreuve de contrôle. Deux conditions&nbsp;: une moyenne
+          générale d&apos;au moins 8 et inférieure à 10, <strong style={fort}>et 10 de moyenne aux épreuves professionnelles</strong>{" "}
+          (les mathématiques, la physique-chimie, l&apos;économie-gestion ou l&apos;économie-droit et la PSE n&apos;entrent pas dans ce calcul). Tu passes alors deux
+          oraux de 15 minutes&nbsp;: l&apos;un en mathématiques, physique-chimie, économie ou PSE, l&apos;autre en français ou en
+          histoire-géographie-EMC. Pour chacun, la meilleure des deux notes est gardée.
+        </p>
+        <p style={{ ...p, margin: 0 }}>
+          Les mentions sont les mêmes qu&apos;en voie générale et technologique, félicitations du jury comprises depuis 2024.
+          Si ta spécialité n&apos;est pas dans la liste, choisis «&nbsp;Autre spécialité&nbsp;» et saisis les coefficients
+          indiqués sur ta convocation.
         </p>
       </div>
     ),
@@ -208,7 +269,7 @@ export default function GuideBac() {
           Comment est calculée la note du bac&nbsp;?
         </h2>
         <p style={{ ...p, margin: 0, color: "#64748b" }}>
-          Les règles du baccalauréat général et technologique, résumées par les équipes du{" "}
+          Les règles du baccalauréat général, technologique et professionnel, résumées par les équipes du{" "}
           <strong style={{ color: "#475569" }}>Lycée Sully à Marseille</strong>.
         </p>
       </div>
@@ -235,9 +296,20 @@ export default function GuideBac() {
             <a href="https://www.education.gouv.fr/bo/2025/Hebdo24/MENE2515469N" target="_blank" rel="noopener noreferrer" style={{ color: "#1e3799" }}>épreuve anticipée de mathématiques</a>,{" "}
             <a href="https://eduscol.education.gouv.fr/5676/le-controle-continu-des-candidats-scolaires-au-baccalaureat-general-ou-technologique" target="_blank" rel="noopener noreferrer" style={{ color: "#1e3799" }}>contrôle continu</a>.
           </p>
+          <p style={{ ...p, fontSize: "13px" }}>
+            Bac professionnel&nbsp;: règlement d&apos;examen de chaque spécialité,{" "}
+            <a href="https://www.legifrance.gouv.fr/loda/id/JORFTEXT000042080678" target="_blank" rel="noopener noreferrer" style={{ color: "#1e3799" }}>arrêté du 17 juin 2020</a>{" "}
+            (unités générales),{" "}
+            <a href="https://www.education.gouv.fr/bo/2024/Hebdo28/MENE2416916C" target="_blank" rel="noopener noreferrer" style={{ color: "#1e3799" }}>circulaire du 2 juillet 2024</a>{" "}
+            (projet) et{" "}
+            <a href="https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000044376609" target="_blank" rel="noopener noreferrer" style={{ color: "#1e3799" }}>arrêté du 25 novembre 2021</a>{" "}
+            (épreuve de contrôle). Les grilles des {NB_PRO} spécialités proposées ont été relevées en décembre 2026 sur les
+            annexes des arrêtés de création&nbsp;; une spécialité rénovée entre-temps peut avoir changé de coefficients.
+          </p>
           <p style={{ ...p, fontSize: "13px", margin: 0 }}>
-            Le simulateur concerne les candidats scolaires. Il ne couvre pas le bac professionnel, la série STAV,
-            les sections internationales, ni les candidats individuels ou redoublants conservant d&apos;anciennes notes.
+            Le simulateur concerne les candidats scolaires (et, en bac pro, les apprentis). Il ne couvre pas la série STAV
+            ni les bacs professionnels agricoles, les sections internationales, les candidats individuels ou les
+            redoublants conservant d&apos;anciennes notes.
             Le jury reste souverain&nbsp;: seul le relevé de notes officiel fait foi.
           </p>
         </div>

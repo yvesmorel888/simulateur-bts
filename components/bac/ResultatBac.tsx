@@ -19,6 +19,8 @@ const titreSection: CSSProperties = {
   textTransform: "uppercase", letterSpacing: ".07em", margin: "0 0 8px",
 };
 
+const nombre = (n: number) => String(Math.round(n * 100) / 100).replace(".", ",");
+
 function couleurEffort(moyenneRequise: number) {
   if (moyenneRequise <= 10) return { bg: "#dcfce7", color: "#15803d" };
   if (moyenneRequise <= 14) return { bg: "#dbeafe", color: "#1e40af" };
@@ -119,13 +121,33 @@ export default function ResultatBac({ resultat }: { resultat: Resultat }) {
         {r.statut === "second-groupe" && r.pointsManquantsBac !== null && (
           <div style={{ marginTop: "14px", padding: "12px 14px", background: "#fff", border: "1px solid #fed7aa", borderRadius: "10px" }}>
             <div style={{ fontSize: "12px", fontWeight: 700, color: "#c2410c", marginBottom: "2px" }}>
-              Entre 8 et 10&nbsp;: tu passes les oraux du second groupe
+              {r.voiePro
+                ? <>Entre 8 et 10, épreuves professionnelles validées&nbsp;: tu passes l&apos;épreuve de contrôle</>
+                : <>Entre 8 et 10&nbsp;: tu passes les oraux du second groupe</>}
             </div>
             <div style={{ fontSize: "12px", color: "#9a3412", lineHeight: 1.5 }}>
               Il te manque <strong>{frPoints(r.pointsManquantsBac)}&nbsp;points</strong>{" "}pour atteindre 10/20.
               Simule tes oraux dans la carte «&nbsp;Rattrapage&nbsp;».
             </div>
           </div>
+        )}
+        {r.rattrapageRefuse && r.pointsManquantsBac !== null && (
+          <div style={{ marginTop: "14px", padding: "12px 14px", background: "#fff", border: "1px solid #fecaca", borderRadius: "10px" }}>
+            <div style={{ fontSize: "12px", fontWeight: 700, color: "#b91c1c", marginBottom: "2px" }}>
+              Moins de 10 aux épreuves professionnelles&nbsp;: pas de rattrapage
+            </div>
+            <div style={{ fontSize: "12px", color: "#991b1b", lineHeight: 1.5 }}>
+              Ta moyenne générale est entre 8 et 10, mais l&apos;épreuve de contrôle n&apos;est ouverte qu&apos;avec{" "}
+              <strong>10 de moyenne aux épreuves professionnelles</strong>{" "}(tu as {r.moyennePro !== null ? frMoyenne(r.moyennePro) : "—"}).
+              Il manque {frPoints(r.pointsManquantsBac)} points pour avoir le bac.
+            </div>
+          </div>
+        )}
+        {r.voiePro && !r.complet && r.moyennePro !== null && r.moyennePro < 10 && (
+          <p style={{ fontSize: "12px", color: "#9a3412", margin: "10px 0 0", lineHeight: 1.5 }}>
+            ⚠ Tes épreuves professionnelles sont à <strong>{frMoyenne(r.moyennePro)}</strong>&nbsp;: sous 10 de moyenne
+            sur ce bloc, le rattrapage n&apos;est pas possible.
+          </p>
         )}
         {r.statut === "ajourne" && r.pointsManquantsBac !== null && r.pointsManquantsRattrapage !== null && (
           <div style={{ marginTop: "14px", padding: "12px 14px", background: "#fff", border: "1px solid #fecaca", borderRadius: "10px" }}>
@@ -191,12 +213,13 @@ export default function ResultatBac({ resultat }: { resultat: Resultat }) {
 
       {/* ── Moyennes par bloc ── */}
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", borderTop: `1px solid ${cfg.border}`, borderBottom: `1px solid ${cfg.border}` }}>
-        <Stat label="Contrôle continu" value={r.controleContinu.moyenne} sub="/20" border={cfg.border} />
-        <Stat label="Épreuves" value={r.epreuves.moyenne} sub="/20" border={cfg.border} />
+        {r.stats.map((s) => (
+          <Stat key={s.label} label={s.label} value={s.moyenne} sub="/20" border={cfg.border} />
+        ))}
         <div style={{ padding: "10px 12px" }}>
           <div style={{ fontSize: "10px", color: "#94a3b8", textTransform: "uppercase", letterSpacing: ".06em", marginBottom: "3px" }}>Coefficients</div>
           <div style={{ fontSize: "15px", fontWeight: 800, color: "#1e293b" }}>
-            {r.coefSaisi}<span style={{ fontSize: "11px", color: "#94a3b8", fontWeight: 400, marginLeft: "3px" }}>/ {r.coefTotal}</span>
+            {nombre(r.coefSaisi)}<span style={{ fontSize: "11px", color: "#94a3b8", fontWeight: 400, marginLeft: "3px" }}>/ {nombre(r.coefTotal)}</span>
           </div>
         </div>
       </div>
