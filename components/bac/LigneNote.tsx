@@ -17,6 +17,10 @@ const NATURES: Record<NatureLigne, { label: string; bg: string; color: string }>
   pratique: { label: "Pratique",      bg: "#fdf4ff", color: "#86198f" },
 };
 
+// Tant qu'aucune note n'est saisie, le curseur est affiché au milieu (10/20) :
+// la note reste vide et n'entre dans aucun calcul avant que l'élève n'y touche.
+const CURSEUR_PAR_DEFAUT = 10;
+
 /** Couleurs d'une note sur 20 — partagées avec le panneau de rattrapage. */
 export function teinteNote(note: number | null) {
   if (note === null) return { border: "#f1f5f9", bg: "#fff", color: "#94a3b8" };
@@ -84,7 +88,7 @@ export default function LigneNote({ ligne, note, onChange, couleur }: Props) {
           <input
             type="range" min={0} max={20} step={0.5}
             aria-label={`${ligne.libelle} — curseur`}
-            value={saisie ? note : 0}
+            value={saisie ? note : CURSEUR_PAR_DEFAUT}
             onChange={(e) => handleChange(e.target.value)}
             style={{
               WebkitAppearance: "none", appearance: "none",
